@@ -1,288 +1,177 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AEGIS-X — Enterprise Cyber-Physical Security Platform</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0B0E14">
+  <title>Command Center · AEGIS-X</title>
+  <meta name="description" content="Monitor telemetry, incidents, investigations, and human-authorized response plans in AEGIS-X.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="brand">
-      <div class="brand-icon">AX</div>
-      <div class="brand-title">AEGIS-X</div>
-      <div class="brand-badge">Enterprise v1.0.0</div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="app-header">
+    <a class="brand" href="landing.html" aria-label="AEGIS-X home">
+      <span class="brand-mark" aria-hidden="true">AX</span>
+      <span class="brand-name">AEGIS<span>—</span>X</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Product sections">
+      <a class="nav-link active" href="#dashboard-view" data-tab="dashboard" aria-current="page">Command Center</a>
+      <a class="nav-link" href="#incidents-view" data-tab="incidents">Incidents</a>
+      <a class="nav-link" href="#cases-view" data-tab="cases">Case Workspace</a>
+      <a class="nav-link" href="#response-view" data-tab="response">Response Planner</a>
+      <a class="nav-link" href="#benchmarks-view" data-tab="benchmarks">Research</a>
+    </nav>
+    <div class="header-tools">
+      <button class="button button-quiet search-trigger" type="button" data-command-palette-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="commandPalette"><span aria-hidden="true">⌕</span> Search <kbd>Ctrl K</kbd></button>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch to light appearance" title="Switch appearance">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2"></circle><path d="M10 1.6v2M10 16.4v2M18.4 10h-2M3.6 10h-2m14.35-5.95-1.42 1.42M5.47 14.53l-1.42 1.42m11.9 0-1.42-1.42M5.47 5.47 4.05 4.05"></path></svg>
+      </button>
+      <div class="connection-status" id="connectionStatus" data-state="loading"><span class="status-indicator" aria-hidden="true"></span><span id="connectionLabel">Connecting to API</span></div>
+      <details class="mobile-navigation">
+        <summary aria-label="Open product sections"><span></span><span></span><span></span></summary>
+        <nav aria-label="Mobile product sections">
+          <a class="nav-link active" href="#dashboard-view" data-tab="dashboard" aria-current="page">Command Center</a>
+          <a class="nav-link" href="#incidents-view" data-tab="incidents">Incidents</a>
+          <a class="nav-link" href="#cases-view" data-tab="cases">Case Workspace</a>
+          <a class="nav-link" href="#response-view" data-tab="response">Response Planner</a>
+          <a class="nav-link" href="#benchmarks-view" data-tab="benchmarks">Research</a>
+        </nav>
+      </details>
     </div>
+  </header>
 
-    <div class="nav-menu">
-      <a href="#" class="nav-link active" data-tab="dashboard" aria-current="page">Command Center</a>
-      <a href="#" class="nav-link" data-tab="incidents">Incidents</a>
-      <a href="#" class="nav-link" data-tab="cases">Case Workspace</a>
-      <a href="#" class="nav-link" data-tab="response">Response Planner</a>
-      <a href="#" class="nav-link" data-tab="benchmarks">Research Benchmarks</a>
-    </div>
-
-    <div class="nav-tools">
-      <button type="button" class="btn btn-secondary btn-search" data-command-palette-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="commandPalette" onclick="toggleCommandPalette()">⌘K Search</button>
-      <div class="system-status">
-        <div class="status-dot"></div>
-        <span>Platform: <strong id="platform-phase">v1.0.0 Active</strong></span>
+  <main class="main-container" id="main-content">
+    <section id="dashboard-view" class="view-section active" aria-labelledby="dashboard-title">
+      <div class="page-heading">
+        <div><p class="eyebrow">OVERVIEW / OPERATIONS</p><h1 id="dashboard-title" tabindex="-1">Command Center</h1><p>Telemetry and incident state from the configured AEGIS-X API.</p></div>
+        <div class="page-heading-actions"><p class="refresh-meta" id="refreshTime" aria-live="polite">Waiting for first refresh</p><button class="button button-secondary" type="button" data-action="refresh">Refresh data</button></div>
       </div>
-    </div>
-  </nav>
+      <div class="metric-grid" aria-label="Operational totals">
+        <article class="metric-card"><span class="metric-label">Stored telemetry events</span><strong class="metric-value" id="metric-events" data-state="loading">Loading</strong><span class="metric-caption" id="metric-events-note">From telemetry storage</span></article>
+        <article class="metric-card"><span class="metric-label">Open alerts</span><strong class="metric-value" id="metric-alerts" data-state="loading">Loading</strong><span class="metric-caption" id="metric-alerts-note">Alert records in active states</span></article>
+        <article class="metric-card"><span class="metric-label">Open incidents</span><strong class="metric-value" id="metric-incidents" data-state="loading">Loading</strong><span class="metric-caption" id="metric-incidents-note">Not resolved or dismissed</span></article>
+        <article class="metric-card"><span class="metric-label">Active cases</span><strong class="metric-value" id="metric-cases" data-state="loading">Loading</strong><span class="metric-caption" id="metric-cases-note">Investigation cases in progress</span></article>
+      </div>
 
-  <!-- Main Container -->
-  <main class="main-container">
-
-    <!-- TAB 1: Command Center Dashboard -->
-    <section id="dashboard-view" class="view-section active">
-      <!-- Metrics Overview Row -->
-      <div class="metrics-row">
-        <div class="card">
-          <div class="card-title">Ingested Telemetry Events</div>
-          <div class="card-value" id="metric-events">1,482,910</div>
-          <div class="card-subtext">MQTT / OPC UA / Modbus</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Detected Anomaly Alerts</div>
-          <div class="card-value" id="metric-anomalies">42</div>
-          <div class="card-subtext">Statistical & Unified Scoring</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Correlated Incidents</div>
-          <div class="card-value" id="metric-incidents">3</div>
-          <div class="card-subtext">Attack Graph Reasoning</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Citation Faithfulness</div>
-          <div class="card-value">96.8%</div>
-          <div class="card-subtext">Grounded AI Verification</div>
-        </div>
+      <div class="status-strip" aria-label="Telemetry health">
+        <div class="status-strip-title"><span class="status-indicator" id="telemetryIndicator" aria-hidden="true"></span><strong>Telemetry source</strong></div>
+        <div><span class="meta-label">Connection</span><span class="meta-value" id="telemetryState">Loading</span></div>
+        <div><span class="meta-label">Last observation</span><span class="meta-value mono" id="lastObservation">—</span></div>
+        <div><span class="meta-label">Active devices</span><span class="meta-value" id="activeDevices">—</span></div>
+        <div><span class="meta-label">Metric streams</span><span class="meta-value" id="metricStreams">—</span></div>
       </div>
 
       <div class="dashboard-grid">
-        <!-- Live Attack Graph Visualizer -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">
-              <span>⚡</span> Real-Time Attack Graph Topology
-            </div>
-            <button class="btn btn-secondary" onclick="initAttackGraphCanvas()">Reset View</button>
+        <section class="panel graph-panel" aria-labelledby="graph-title">
+          <div class="panel-heading"><div><p class="eyebrow">INCIDENT CONTEXT</p><h2 id="graph-title">Attack graph</h2><p class="panel-description" id="graphDescription">Select an incident to inspect persisted graph evidence.</p></div><button class="button button-secondary" type="button" data-action="fit-graph">Fit graph</button></div>
+          <div class="graph-stage" id="graphStage">
+            <canvas id="attackGraphCanvas" role="img" aria-label="Incident attack graph. Node details are also available in the list below."></canvas>
+            <p class="inline-state" id="graphState">Loading incident graph</p>
           </div>
-          <div class="graph-canvas-container">
-            <canvas id="attackGraphCanvas"></canvas>
-          </div>
-        </div>
+          <div class="graph-inspector"><div><p class="eyebrow">SELECTED NODE</p><strong id="graphNodeTitle">No graph selected</strong><p id="graphNodeDescription">Graph nodes will be read from incident investigation data.</p></div><ol id="graphNodeList" class="graph-node-list" aria-label="Keyboard-accessible graph nodes"></ol></div>
+        </section>
 
-        <!-- System Health & Asset Table -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">
-              <span>🛡️</span> Cyber-Physical Asset Status
-            </div>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Asset</th>
-                  <th>Type</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>PLC-01</strong></td>
-                  <td>Programmable Controller</td>
-                  <td><span class="badge badge-critical">ANOMALY</span></td>
-                </tr>
-                <tr>
-                  <td><strong>HMI-01</strong></td>
-                  <td>Operator Interface</td>
-                  <td><span class="badge badge-medium">WARNING</span></td>
-                </tr>
-                <tr>
-                  <td><strong>PUMP-01</strong></td>
-                  <td>Water Actuator</td>
-                  <td><span class="badge badge-low">NOMINAL</span></td>
-                </tr>
-                <tr>
-                  <td><strong>VALVE-02</strong></td>
-                  <td>Flow Regulator</td>
-                  <td><span class="badge badge-low">NOMINAL</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <section class="panel telemetry-panel" aria-labelledby="asset-title">
+          <div class="panel-heading"><div><p class="eyebrow">OBSERVED CONTEXT</p><h2 id="asset-title">Assets in open incidents</h2><p class="panel-description">IDs are derived from incident records; the API does not expose independent asset health.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Asset ID</th><th scope="col">Linked incidents</th><th scope="col">Latest status</th></tr></thead><tbody id="assetRows"><tr><td colspan="3" class="table-placeholder">Loading incident assets</td></tr></tbody></table></div>
+        </section>
       </div>
+
+      <div class="bottom-grid">
+        <section class="panel" aria-labelledby="recent-incidents-title"><div class="panel-heading"><div><p class="eyebrow">TRIAGE</p><h2 id="recent-incidents-title">Recent incidents</h2></div><button class="text-button" type="button" data-open-tab="incidents">View all <span aria-hidden="true">→</span></button></div><div id="recentIncidents" class="compact-list"><p class="inline-state">Loading incidents</p></div></section>
+        <section class="panel" aria-labelledby="case-queue-title"><div class="panel-heading"><div><p class="eyebrow">INVESTIGATION</p><h2 id="case-queue-title">Case queue</h2></div><button class="text-button" type="button" data-open-tab="cases">View cases <span aria-hidden="true">→</span></button></div><div id="caseQueue" class="compact-list"><p class="inline-state">Loading cases</p></div></section>
+      </div>
+      <section class="panel dashboard-research-panel" aria-labelledby="dashboard-research-title">
+        <div class="panel-heading"><div><p class="eyebrow">UPLOADED RESEARCH DATA</p><h2 id="dashboard-research-title">Scenario benchmark catalog</h2><p class="panel-description" id="dashboardResearchNote">Loading the generated benchmark report…</p></div><button class="text-button" type="button" data-open-tab="benchmarks">Open Research <span aria-hidden="true">→</span></button></div>
+        <div class="research-metric-grid dashboard-research-metrics"><div><strong id="dashboardResearchRuns">—</strong><span>executed synthetic runs</span></div><div><strong id="dashboardResearchPatterns">—</strong><span>attack patterns</span></div><div><strong id="dashboardResearchF1">—</strong><span>mean F1 score</span></div></div>
+      </section>
     </section>
 
-    <!-- TAB 2: Incidents View -->
-    <section id="incidents-view" class="view-section">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span>🔥</span> Active Security Incidents
-          </div>
-        </div>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Risk Score</th>
-                <th>Affected Assets</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="incidents-tbody">
-              <!-- Rendered via app.js -->
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <section id="incidents-view" class="view-section" aria-labelledby="incidents-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">TRIAGE / CORRELATION</p><h1 id="incidents-title" tabindex="-1">Incidents</h1><p>Review correlated alerts, affected assets, investigation findings, and lifecycle state.</p></div><button class="button button-secondary" type="button" data-action="refresh">Refresh data</button></div>
+      <section class="panel">
+        <div class="filter-bar"><label class="search-field"><span>Filter incidents</span><input id="incidentSearch" type="search" placeholder="Search IDs, assets, or status" autocomplete="off"></label><label class="select-field"><span>Status</span><select id="incidentStatusFilter"><option value="all">All statuses</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="contained">Contained</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Risk</th><th scope="col">Affected assets</th><th scope="col">First observed</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="incidents-tbody"><tr><td colspan="7" class="table-placeholder">Loading incidents</td></tr></tbody></table></div>
+      </section>
     </section>
 
-    <!-- TAB 3: Case Workspace View -->
-    <section id="cases-view" class="view-section">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span>📁</span> Investigation Case Dossiers & Provenance
-          </div>
-        </div>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Case ID</th>
-                <th>Title</th>
-                <th>Analyst</th>
-                <th>Status</th>
-                <th>Dossier & Chain of Custody</th>
-              </tr>
-            </thead>
-            <tbody id="cases-tbody">
-              <!-- Rendered via app.js -->
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <section id="cases-view" class="view-section" aria-labelledby="cases-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">INVESTIGATION / EVIDENCE</p><h1 id="cases-title" tabindex="-1">Case Workspace</h1><p>Open a dossier to inspect evidence, timeline, hypotheses, mappings, and provenance.</p></div><button class="button button-secondary" type="button" data-action="refresh">Refresh data</button></div>
+      <section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Case</th><th scope="col">Incident</th><th scope="col">Assigned analyst</th><th scope="col">Status</th><th scope="col">Last updated</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="cases-tbody"><tr><td colspan="6" class="table-placeholder">Loading cases</td></tr></tbody></table></div></section>
     </section>
 
-    <!-- TAB 4: Response Planner View -->
-    <section id="response-view" class="view-section">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span>🚨</span> Human-Approved Response Orchestration
-          </div>
-        </div>
-        <div class="narrative-box" style="margin-bottom: 1rem;">
-          <strong>Security Policy Enforcement:</strong> According to Engineering Principle #4, all disruptive response actions require explicit human authorization before execution.
-        </div>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Plan ID</th>
-                <th>Recommended Actions</th>
-                <th>Target Assets</th>
-                <th>Approval State</th>
-                <th>Authorization Gate</th>
-              </tr>
-            </thead>
-            <tbody id="response-tbody">
-              <!-- Rendered via app.js -->
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <section id="response-view" class="view-section" aria-labelledby="response-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">AUTHORIZATION / RESPONSE</p><h1 id="response-title" tabindex="-1">Response Planner</h1><p>Review a recommendation, record an analyst decision, then separately confirm a simulated execution.</p></div><button class="button button-secondary" type="button" data-action="refresh">Refresh data</button></div>
+      <div class="notice notice-warning"><span class="notice-mark" aria-hidden="true">!</span><div><strong>Safe simulated executor</strong><p>Response API execution records are produced by a simulator. They do not control industrial equipment. Approval and execution are separate API operations.</p></div></div>
+      <section class="panel plan-create-panel"><div><p class="eyebrow">NEW RECOMMENDATION</p><h2>Create a response plan</h2><p class="panel-description">Plans are generated from a persisted incident analysis. Creating one does not approve or execute its actions.</p></div><form id="createPlanForm" class="inline-form"><label class="select-field"><span>Incident</span><select id="responseIncidentSelect" required><option value="">Select an incident</option></select></label><button class="button button-primary" type="submit">Create response plan</button></form></section>
+      <section aria-labelledby="response-plans-title"><div class="section-subheading"><div><p class="eyebrow">PERSISTED PLANS</p><h2 id="response-plans-title">Response records</h2></div><span class="count-label" id="responsePlanCount">Loading</span></div><div id="responsePlans" class="response-plan-list"><p class="inline-state">Loading response plans</p></div></section>
     </section>
 
-    <!-- TAB 5: Research Benchmarks View -->
-    <section id="benchmarks-view" class="view-section">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">
-            <span>📊</span> Comparative Benchmark Suite
-          </div>
-        </div>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Model / Architecture</th>
-                <th>Precision</th>
-                <th>Recall</th>
-                <th>F1 Score</th>
-                <th>MTTD (s)</th>
-                <th>MTTI (s)</th>
-                <th>Faithfulness</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Static Threshold Baseline</td>
-                <td>0.720</td>
-                <td>0.680</td>
-                <td>0.699</td>
-                <td>4.50 s</td>
-                <td>120.00 s</td>
-                <td>0.450</td>
-              </tr>
-              <tr>
-                <td>Rule-based Heuristics</td>
-                <td>0.810</td>
-                <td>0.750</td>
-                <td>0.779</td>
-                <td>3.20 s</td>
-                <td>95.00 s</td>
-                <td>0.600</td>
-              </tr>
-              <tr style="background: rgba(37, 99, 235, 0.15); font-weight: 600;">
-                <td><strong>AEGIS-X Grounded Multi-Agent Pipeline</strong></td>
-                <td><strong style="color:var(--accent-primary)">0.965</strong></td>
-                <td><strong style="color:var(--accent-primary)">0.942</strong></td>
-                <td><strong style="color:var(--accent-primary)">0.953</strong></td>
-                <td><strong style="color:var(--accent-primary)">1.15 s</strong></td>
-                <td><strong style="color:var(--accent-primary)">12.40 s</strong></td>
-                <td><strong style="color:var(--accent-primary)">0.968</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <section id="benchmarks-view" class="view-section" aria-labelledby="benchmarks-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">RESEARCH / VALIDATION</p><h1 id="benchmarks-title" tabindex="-1">Research Benchmarks</h1><p>Evaluation status and provenance for comparative research.</p></div></div>
+      <div class="benchmark-state panel"><div class="benchmark-state-icon" aria-hidden="true">✓</div><div><p class="eyebrow">EXECUTED EXPERIMENT</p><h2>12 synthetic scenario runs completed</h2><p>Six attack patterns at two magnitudes, generated and scored by the repository’s detection pipeline. These are controlled synthetic results, not measurements from real equipment or a production environment.</p></div></div>
+      <section class="panel benchmark-method" aria-labelledby="benchmark-cases-title"><div class="panel-heading"><div><p class="eyebrow">RUN REPORT</p><h2 id="benchmark-cases-title">Research benchmark examples</h2><p class="panel-description">One seeded run per attack pattern and magnitude. F1 and detection delay are measured from generated telemetry.</p></div><span class="count-label" id="benchmarkRunCount">Loading report</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Scenario</th><th>Attack pattern</th><th>Magnitude</th><th>Threshold</th><th>Seed</th><th>Precision</th><th>Recall</th><th>F1</th><th>Detection delay</th></tr></thead><tbody id="benchmarkRows"><tr><td colspan="9" class="table-placeholder">Loading generated run report.</td></tr></tbody></table></div><p class="panel-description" id="benchmarkProvenance">Loading run provenance…</p></section>
+      <section class="panel benchmark-method"><div class="panel-heading"><div><p class="eyebrow">AVAILABLE EVALUATION CODE</p><h2>Metrics the suite is designed to calculate</h2></div></div><div class="research-metric-grid"><div><strong>Detection</strong><span>Precision · recall · F1 · MTTD</span></div><div><strong>Investigation</strong><span>MTTI · citation validity · faithfulness</span></div><div><strong>Orchestration</strong><span>Task DAG latency</span></div></div><p class="panel-description">A validated result should include dataset and scenario set, repository commit, configuration, random seed where used, run count, execution date, and validation state. These records are not available from the current API.</p><a class="text-link" href="https://github.com/jokepool710/AEGIS-X/tree/main/aegis/evaluation" target="_blank" rel="noopener">Review evaluation implementation <span aria-hidden="true">↗</span></a></section>
     </section>
-
   </main>
 
-  <!-- Command Palette Modal -->
-  <div class="modal-backdrop" id="commandPalette" aria-hidden="true">
-    <div class="command-palette" role="dialog" aria-modal="true" aria-label="Search AEGIS-X">
-      <input type="text" class="palette-input" id="paletteSearch" aria-label="Search assets and incidents" placeholder="Type a command or search assets, incidents...">
-      <div class="palette-results">
-        <button type="button" class="palette-item selected" onclick="toggleCommandPalette()">
-          <span>🔥 View Active Critical Incident INC-8924</span>
-          <span class="kbd">Jump</span>
-        </button>
-        <button type="button" class="palette-item" onclick="toggleCommandPalette()">
-          <span>⚙️ Inspect PLC-01 Digital Twin Telemetry</span>
-          <span class="kbd">View</span>
-        </button>
-        <button type="button" class="palette-item" onclick="toggleCommandPalette()">
-          <span>🚨 Open Pending Response Authorization Gate</span>
-          <span class="kbd">Action</span>
-        </button>
-      </div>
-    </div>
-  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js"></script>
+  <dialog class="modal incident-modal" id="incidentDialog" aria-labelledby="incidentDialogTitle">
+    <div class="modal-header"><div><p class="eyebrow">INCIDENT DETAIL</p><h2 id="incidentDialogTitle">Incident</h2></div><button class="icon-button" type="button" data-close-dialog="incidentDialog" aria-label="Close incident details">×</button></div>
+    <div class="modal-content" id="incidentDetailContent"><p class="inline-state">Loading incident detail</p></div>
+  </dialog>
+
+  <dialog class="modal dossier-modal" id="caseDialog" aria-labelledby="caseDialogTitle">
+    <div class="modal-header"><div><p class="eyebrow">CASE DOSSIER</p><h2 id="caseDialogTitle">Case</h2></div><button class="icon-button" type="button" data-close-dialog="caseDialog" aria-label="Close case dossier">×</button></div>
+    <div class="dossier-tabs" role="tablist" aria-label="Case dossier sections">
+      <button role="tab" aria-selected="true" aria-controls="dossier-overview" data-dossier-tab="overview">Overview</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-evidence" data-dossier-tab="evidence" tabindex="-1">Evidence</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-timeline" data-dossier-tab="timeline" tabindex="-1">Timeline</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-hypotheses" data-dossier-tab="hypotheses" tabindex="-1">Hypotheses</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-dag" data-dossier-tab="dag" tabindex="-1">Task DAG</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-mapping" data-dossier-tab="mapping" tabindex="-1">ATT&amp;CK</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-provenance" data-dossier-tab="provenance" tabindex="-1">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="dossier-feedback" data-dossier-tab="feedback" tabindex="-1">Analyst feedback</button>
+    </div>
+    <div class="dossier-body">
+      <section class="dossier-panel" id="dossier-overview" role="tabpanel" tabindex="0"><div id="dossier-overview-content"><p class="inline-state">Loading dossier</p></div></section>
+      <section class="dossier-panel" id="dossier-evidence" role="tabpanel" tabindex="0" hidden><div id="dossier-evidence-content"></div></section>
+      <section class="dossier-panel" id="dossier-timeline" role="tabpanel" tabindex="0" hidden><div id="dossier-timeline-content"></div></section>
+      <section class="dossier-panel" id="dossier-hypotheses" role="tabpanel" tabindex="0" hidden><div id="dossier-hypotheses-content"></div></section>
+      <section class="dossier-panel" id="dossier-dag" role="tabpanel" tabindex="0" hidden><div id="dossier-dag-content"></div></section>
+      <section class="dossier-panel" id="dossier-mapping" role="tabpanel" tabindex="0" hidden><div id="dossier-mapping-content"></div></section>
+      <section class="dossier-panel" id="dossier-provenance" role="tabpanel" tabindex="0" hidden><div id="dossier-provenance-content"></div></section>
+      <section class="dossier-panel" id="dossier-feedback" role="tabpanel" tabindex="0" hidden>
+        <div id="dossier-feedback-content"></div>
+        <form id="feedbackForm" class="feedback-form"><h3>Record analyst feedback</h3><div class="form-grid"><label><span>Analyst ID</span><input name="analyst_id" required autocomplete="off"></label><label><span>Feedback type</span><select name="feedback_type" required><option value="accept_hypothesis">Accept hypothesis</option><option value="reject_hypothesis">Reject hypothesis</option><option value="adjust_confidence">Adjust confidence</option><option value="flag_contradiction">Flag contradiction</option><option value="add_note">Add note</option></select></label><label><span>Target ID</span><input name="target_id" required autocomplete="off"></label><label><span>Adjusted confidence (optional)</span><input name="adjusted_confidence" type="number" min="0" max="1" step="0.01"></label><label class="form-span"><span>Comment</span><textarea name="comment" rows="3"></textarea></label></div><button class="button button-primary" type="submit">Submit feedback</button></form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="modal decision-modal" id="approvalDialog" aria-labelledby="approvalTitle">
+    <div class="modal-header"><div><p class="eyebrow">HUMAN AUTHORIZATION</p><h2 id="approvalTitle">Review response action</h2></div><button class="icon-button" type="button" data-close-dialog="approvalDialog" aria-label="Close approval review">×</button></div>
+    <div class="modal-content"><div id="approvalActionSummary"></div><form id="approvalForm" class="approval-form"><label><span>Analyst ID</span><input name="approver" autocomplete="off" required></label><label><span>Decision note</span><textarea name="reason" rows="3" placeholder="Record why this action is approved or rejected"></textarea></label><div class="modal-actions"><button class="button button-secondary" type="button" data-decision="reject">Reject request</button><button class="button button-primary" type="button" data-decision="grant">Approve request</button></div></form></div>
+  </dialog>
+
+  <dialog class="modal decision-modal" id="executionDialog" aria-labelledby="executionTitle">
+    <div class="modal-header"><div><p class="eyebrow">AUTHORIZED SIMULATION</p><h2 id="executionTitle">Confirm simulated execution</h2></div><button class="icon-button" type="button" data-close-dialog="executionDialog" aria-label="Close execution confirmation">×</button></div>
+    <div class="modal-content"><div id="executionActionSummary"></div><p class="execution-warning">This backend records a simulated outcome. It does not send commands to industrial equipment.</p><form id="executionForm" class="approval-form"><label class="confirm-check"><input name="confirm_simulation" type="checkbox" required><span>I understand this is a safe simulated executor.</span></label><label><span>Type SIMULATE to continue</span><input name="confirm_text" autocomplete="off" required></label><div class="modal-actions"><button class="button button-primary" type="submit">Run simulation</button></div></form></div>
+  </dialog>
+
+  <dialog class="modal decision-modal" id="rollbackDialog" aria-labelledby="rollbackTitle">
+    <div class="modal-header"><div><p class="eyebrow">SIMULATION HISTORY</p><h2 id="rollbackTitle">Record rollback</h2></div><button class="icon-button" type="button" data-close-dialog="rollbackDialog" aria-label="Close rollback confirmation">×</button></div>
+    <div class="modal-content"><p id="rollbackSummary">This records a rollback state for the reversible simulated action.</p><p class="execution-warning">The current backend records rollback history; it does not operate industrial equipment.</p><div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="rollbackDialog">Keep current state</button><button class="button button-primary" type="button" data-confirm-rollback>Record rollback</button></div></div>
+  </dialog>
+
+  <dialog class="modal command-modal" id="commandPalette" aria-labelledby="commandTitle">
+    <div class="command-search"><label for="paletteSearch" id="commandTitle" class="sr-only">Search AEGIS-X</label><span aria-hidden="true">⌕</span><input type="search" id="paletteSearch" placeholder="Search incidents and cases" autocomplete="off"><kbd>ESC</kbd></div>
+    <div id="paletteResults" class="command-results"><p class="inline-state">Search incidents or cases, or jump to a section.</p></div>
+  </dialog>
+
+  <script src="app.js" defer></script>
 </body>
 </html>
+
