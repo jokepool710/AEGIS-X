@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/landing.html" },
+    { "source": "/command-center", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/v1/[...path].js": {
+      "includeFiles": "benchmark-results.json"
+    }
+  }
+}
+

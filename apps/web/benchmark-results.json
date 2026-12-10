@@ -1,0 +1,193 @@
+{
+  "kind": "synthetic_controlled_scenarios",
+  "seed": 1,
+  "threshold": 0.65,
+  "run_count": 12,
+  "runs": [
+    {
+      "seed": 1,
+      "attack_type": "sensor_spoofing",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.2304147465437788,
+      "recall": 1,
+      "f1": 0.3745318352059925,
+      "false_positive_rate": 0.8789473684210526,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "sensor_spoofing",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.23148148148148148,
+      "recall": 1,
+      "f1": 0.3759398496240602,
+      "false_positive_rate": 0.8736842105263158,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "drift_injection",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.22727272727272727,
+      "recall": 1,
+      "f1": 0.37037037037037035,
+      "false_positive_rate": 0.8947368421052632,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "drift_injection",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.2304147465437788,
+      "recall": 1,
+      "f1": 0.3745318352059925,
+      "false_positive_rate": 0.8789473684210526,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "spike",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.004545454545454545,
+      "recall": 1,
+      "f1": 0.009049773755656108,
+      "false_positive_rate": 0.9163179916317992,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "spike",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.005,
+      "recall": 1,
+      "f1": 0.009950248756218907,
+      "false_positive_rate": 0.8326359832635983,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "replay",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.24390243902439024,
+      "recall": 1,
+      "f1": 0.39215686274509803,
+      "false_positive_rate": 0.8157894736842105,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "replay",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.24390243902439024,
+      "recall": 1,
+      "f1": 0.39215686274509803,
+      "false_positive_rate": 0.8157894736842105,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "stuck_at_value",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.22727272727272727,
+      "recall": 1,
+      "f1": 0.37037037037037035,
+      "false_positive_rate": 0.8947368421052632,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "stuck_at_value",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.22727272727272727,
+      "recall": 1,
+      "f1": 0.37037037037037035,
+      "false_positive_rate": 0.8947368421052632,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "gradual_degradation",
+      "magnitude": 1,
+      "threshold": 0.65,
+      "precision": 0.22727272727272727,
+      "recall": 1,
+      "f1": 0.37037037037037035,
+      "false_positive_rate": 0.8947368421052632,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    },
+    {
+      "seed": 1,
+      "attack_type": "gradual_degradation",
+      "magnitude": 3,
+      "threshold": 0.65,
+      "precision": 0.2304147465437788,
+      "recall": 1,
+      "f1": 0.3745318352059925,
+      "false_positive_rate": 0.8789473684210526,
+      "mean_detection_delay": 0,
+      "detected_attack_episodes": 1,
+      "total_attack_episodes": 1
+    }
+  ],
+  "generated_at": "2026-12-06T14:37:59.418Z",
+  "source_commit": "642f131118b9f187950bf66ea3641d3131b63bdb",
+  "config": {
+    "seeds": [
+      1
+    ],
+    "attack_types": [
+      "sensor_spoofing",
+      "drift_injection",
+      "spike",
+      "replay",
+      "stuck_at_value",
+      "gradual_degradation"
+    ],
+    "magnitudes": [
+      1,
+      3
+    ],
+    "thresholds": [
+      0.65
+    ],
+    "length": 240,
+    "attack_start": 100,
+    "attack_end": 150,
+    "warmup": 20,
+    "window_size": 60,
+    "retrain_interval": 20
+  }
+}
+

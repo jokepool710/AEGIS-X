@@ -1,242 +1,240 @@
-/**
- * AEGIS-X Landing Page Logic
- * Particle canvas, scroll reveals, navbar effects, and counter animations.
- */
-
-document.addEventListener('DOMContentLoaded', () => {
-  initNavbarScroll();
-  initParticles();
-  initScrollReveal();
-  initCountUp();
-});
-
-// ========================================
-// Navbar scroll effect
-// ========================================
-function initNavbarScroll() {
-  const navbar = document.getElementById('navbar');
-  if (!navbar) return;
-
-  const updateNavbar = () => {
-    if (window.scrollY > 60) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
-    }
+(() => {
+  const architecture = {
+    telemetry: {
+      title: 'Receive observations',
+      purpose: 'Accept and persist device observations so downstream detection can use a durable event record.',
+      input: 'Sensor payloads with device, metric, value, and event time',
+      output: 'Persisted telemetry events and health totals',
+      implementation: 'aegis/common/storage.py · apps/api/main.py',
+      docs: 'https://github.com/jokepool710/AEGIS-X/tree/main/docs/architecture/overview.md',
+    },
+    detection: {
+      title: 'Score anomaly signals',
+      purpose: 'Evaluate telemetry features with statistical and Isolation Forest detection before creating alert records.',
+      input: 'Persisted telemetry observations and extracted features',
+      output: 'Detection scores and alert lifecycle records',
+      implementation: 'aegis/detection/ · apps/api/main.py',
+      docs: 'https://github.com/jokepool710/AEGIS-X/tree/main/docs',
+    },
+    correlation: {
+      title: 'Build incident context',
+      purpose: 'Enrich alerts, correlate related observations, form incidents, and build a graph from persisted analysis artifacts.',
+      input: 'Alerts, asset topology, and correlation evidence',
+      output: 'Incidents, attack graph nodes and edges, and a risk assessment',
+      implementation: 'aegis/correlation/ · GET /api/v1/incidents/{id}/investigation',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/phase3-architecture.md',
+    },
+    mapping: {
+      title: 'Map graph evidence',
+      purpose: 'Associate incident graph evidence with ATT&CK for ICS techniques while retaining mapping confidence and supporting evidence.',
+      input: 'Incident attack graph',
+      output: 'Technique and tactic mappings with evidence references',
+      implementation: 'aegis/correlation/attack_mapping.py',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/phase3-architecture.md',
+    },
+    investigation: {
+      title: 'Assemble an investigation',
+      purpose: 'Build an evidence bundle, reconstruct a timeline, compare hypotheses, quantify uncertainty, and produce a cited narrative.',
+      input: 'Persisted incident analysis and graph evidence',
+      output: 'Evidence, timeline, hypotheses, uncertainty, and narrative',
+      implementation: 'aegis/investigation/ · GET /api/v1/incidents/{id}/investigation',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/PHASE4_ARCHITECTURE.md',
+    },
+    orchestration: {
+      title: 'Coordinate investigation work',
+      purpose: 'Represent acquisition tasks and dependencies in a directed acyclic graph. The current case API does not expose a live task queue.',
+      input: 'Investigation result and registered safe tools',
+      output: 'Task plan, acquisition outcome, and ledger integrity result',
+      implementation: 'aegis/orchestration/ · aegis/workflow/case.py',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/PHASE5_ARCHITECTURE.md',
+    },
+    response: {
+      title: 'Record approval before execution',
+      purpose: 'Persist analyst approval or rejection separately from action execution. The current executor is explicitly a safe simulator.',
+      input: 'Response plan, action, and approval request',
+      output: 'Decision record and simulated execution outcome',
+      implementation: 'aegis/response/ · /api/v1/response',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/PHASE7_ARCHITECTURE.md',
+    },
+    provenance: {
+      title: 'Verify evidence records',
+      purpose: 'Store evidence references in a hash-linked chain and report the integrity of those records. A valid chain does not prove the underlying claim.',
+      input: 'Case evidence bundle and prior provenance record',
+      output: 'Record hashes, previous-record links, and verification state',
+      implementation: 'aegis/workflow/provenance.py · GET /api/v1/cases/{id}/provenance',
+      docs: 'https://github.com/jokepool710/AEGIS-X/blob/main/docs/PHASE6_ARCHITECTURE.md',
+    },
   };
 
-  window.addEventListener('scroll', updateNavbar, { passive: true });
-  updateNavbar();
-}
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// ========================================
-// Hero particle canvas
-// ========================================
-function initParticles() {
-  const canvas = document.getElementById('heroParticles');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  let particles = [];
-  let animationFrameId = null;
-  let isHeroVisible = true;
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const PARTICLE_COUNT = 50;
-
-  function resize() {
-    canvas.width = canvas.parentElement.clientWidth;
-    canvas.height = canvas.parentElement.clientHeight;
-  }
-
-  function createParticle() {
-    return {
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      radius: Math.random() * 2 + 0.5,
-      opacity: Math.random() * 0.5 + 0.2,
+  function initTheme() {
+    const root = document.documentElement;
+    let preference = 'dark';
+    try {
+      preference = localStorage.getItem('aegis-theme') || 'dark';
+    } catch (_) {}
+    root.dataset.theme = preference === 'light' ? 'light' : 'dark';
+    const button = document.querySelector('[data-theme-toggle]');
+    if (!button) return;
+    const update = () => {
+      const light = root.dataset.theme === 'light';
+      button.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} appearance`);
+      button.setAttribute('title', `Switch to ${light ? 'dark' : 'light'} appearance`);
     };
-  }
-
-  function initParticleArray() {
-    particles = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      particles.push(createParticle());
-    }
-  }
-
-  function shouldAnimate() {
-    return !motionQuery.matches && isHeroVisible && document.visibilityState === 'visible';
-  }
-
-  function draw(advance = false) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    particles.forEach((p, i) => {
-      // Update position
-      if (advance) {
-        p.x += p.vx;
-        p.y += p.vy;
-      }
-
-      // Wrap around
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-
-      // Draw particle
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(59, 130, 246, ' + p.opacity + ')';
-      ctx.fill();
-
-      // Draw connections to nearby particles
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = p.x - particles[j].x;
-        const dy = p.y - particles[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 150) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = 'rgba(59, 130, 246, ' + (0.08 * (1 - dist / 150)) + ')';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('aegis-theme', root.dataset.theme); } catch (_) {}
+      update();
     });
-
+    update();
   }
 
-  function animateParticles() {
-    animationFrameId = null;
-    if (!shouldAnimate()) return;
+  function initHeader() {
+    const header = document.getElementById('navbar');
+    if (!header) return;
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        header.classList.toggle('scrolled', window.scrollY > 8);
+        queued = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-    draw(true);
-    animationFrameId = requestAnimationFrame(animateParticles);
+    const menu = document.querySelector('.mobile-menu');
+    menu?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => { menu.open = false; });
+    });
   }
 
-  function syncAnimation() {
-    if (shouldAnimate()) {
-      if (animationFrameId === null) {
-        animationFrameId = requestAnimationFrame(animateParticles);
-      }
-    } else if (animationFrameId !== null) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-      draw(false);
-    }
+  function initArchitecture() {
+    const nodes = document.querySelectorAll('.architecture-node[data-stage]');
+    if (!nodes.length) return;
+    const elements = {
+      kicker: document.getElementById('detailKicker'),
+      title: document.getElementById('detailTitle'),
+      purpose: document.getElementById('detailPurpose'),
+      input: document.getElementById('detailInput'),
+      output: document.getElementById('detailOutput'),
+      implementation: document.getElementById('detailImplementation'),
+      docs: document.getElementById('detailDocs'),
+    };
+    nodes.forEach((node, index) => {
+      node.addEventListener('click', () => {
+        const detail = architecture[node.dataset.stage];
+        if (!detail) return;
+        nodes.forEach((item) => {
+          const selected = item === node;
+          item.classList.toggle('selected', selected);
+          item.setAttribute('aria-pressed', String(selected));
+        });
+        elements.kicker.textContent = `STAGE ${String(index + 1).padStart(2, '0')} · ${node.querySelector('strong').textContent.toUpperCase()}`;
+        elements.title.textContent = detail.title;
+        elements.purpose.textContent = detail.purpose;
+        elements.input.textContent = detail.input;
+        elements.output.textContent = detail.output;
+        elements.implementation.textContent = detail.implementation;
+        elements.docs.href = detail.docs;
+      });
+    });
   }
 
-  window.addEventListener('resize', () => {
-    resize();
-    initParticleArray();
-    draw(false);
-    syncAnimation();
-  }, { passive: true });
+  function initScrollReveal() {
+    if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+    const groups = ['.capability', '.architecture-node', '.architecture-detail', '.research-status', '.stack-group'];
+    const targets = groups.flatMap((selector) => {
+      const stagger = selector === '.architecture-node' ? 4 : 3;
+      return [...document.querySelectorAll(selector)].map((element, index) => {
+        element.classList.add('motion-reveal');
+        element.style.setProperty('--reveal-delay', `${(index % stagger) * 55}ms`);
+        return element;
+      });
+    });
+    if (!targets.length) return;
 
-  document.addEventListener('visibilitychange', syncAnimation);
-  if (motionQuery.addEventListener) {
-    motionQuery.addEventListener('change', syncAnimation);
-  } else {
-    motionQuery.addListener(syncAnimation);
-  }
-
-  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion-ready');
     const observer = new IntersectionObserver((entries) => {
-      isHeroVisible = entries.some(entry => entry.isIntersecting);
-      syncAnimation();
-    });
-    observer.observe(canvas.parentElement);
-  }
-
-  resize();
-  initParticleArray();
-  draw(false);
-  syncAnimation();
-}
-
-// ========================================
-// Scroll reveal animation
-// ========================================
-function initScrollReveal() {
-  // Add reveal class to sections and cards
-  const revealTargets = document.querySelectorAll(
-    '.capability-card, .timeline-item, .stack-card, .benchmark-panel, .section-header, .cta-content'
-  );
-
-  revealTargets.forEach(el => el.classList.add('reveal'));
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (motionQuery.matches || !('IntersectionObserver' in window)) {
-    revealTargets.forEach(el => el.classList.add('visible'));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in-view');
+        observer.unobserve(entry.target);
       });
-    },
-    { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
-  );
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    targets.forEach((element) => observer.observe(element));
 
-  revealTargets.forEach(el => observer.observe(el));
-  if (motionQuery.addEventListener) {
-    motionQuery.addEventListener('change', (event) => {
-      if (event.matches) {
-        revealTargets.forEach(el => el.classList.add('visible'));
-        observer.disconnect();
-      }
+    reduceMotion.addEventListener?.('change', (event) => {
+      if (!event.matches) return;
+      observer.disconnect();
+      document.documentElement.classList.remove('motion-ready');
     });
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
   }
-}
 
-// ========================================
-// Count-up animation for metric values
-// ========================================
-function initCountUp() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function initPipeline() {
+    const visual = document.getElementById('heroPipeline');
+    const marker = document.getElementById('flowMarker');
+    const nodes = [...document.querySelectorAll('[data-pipeline-stage]')];
+    if (!visual || !marker || nodes.length < 6 || reduceMotion.matches) return;
 
-  const counters = document.querySelectorAll('.count-up');
+    const order = [0, 1, 3, 2, 4, 5];
+    const positions = {
+      0: ['27%', '15%'], 1: ['73%', '15%'], 3: ['73%', '45%'],
+      2: ['27%', '45%'], 4: ['27%', '75%'], 5: ['73%', '75%'],
+    };
+    let active = true;
+    let visible = true;
+    let timer = null;
+    let index = -1;
+    let observer = null;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const el = entry.target;
-          const target = parseFloat(el.textContent);
-          const isFloat = el.textContent.includes('.');
-          const duration = 900;
-          const startTime = performance.now();
+    const advance = () => {
+      if (!active || !visible || document.visibilityState !== 'visible') return;
+      index = (index + 1) % order.length;
+      const stage = order[index];
+      nodes.forEach((node) => node.classList.toggle('is-active', Number(node.dataset.pipelineStage) === stage));
+      marker.style.left = positions[stage][0];
+      marker.style.top = positions[stage][1];
+      marker.classList.add('is-visible');
+      timer = window.setTimeout(advance, 1550);
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = null;
+      marker.classList.remove('is-visible');
+      nodes.forEach((node) => node.classList.remove('is-active'));
+    };
+    const sync = () => {
+      if (active && visible && document.visibilityState === 'visible') {
+        if (timer === null) { index = -1; advance(); }
+      } else stop();
+    };
+    observer = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      sync();
+    }, { threshold: 0.1 });
+    observer.observe(visual);
+    document.addEventListener('visibilitychange', sync);
+    reduceMotion.addEventListener?.('change', (event) => {
+      if (event.matches) { active = false; stop(); }
+    });
+    window.addEventListener('pagehide', () => {
+      active = false;
+      stop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    }, { once: true });
+  }
 
-          function animate(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initHeader();
+    initArchitecture();
+    initScrollReveal();
+    initPipeline();
+  }, { once: true });
+})();
 
-            const current = eased * target;
-            el.textContent = isFloat ? current.toFixed(1) : Math.round(current);
-
-            if (progress < 1) {
-              requestAnimationFrame(animate);
-            } else {
-              el.textContent = isFloat ? target.toFixed(1) : target;
-            }
-          }
-
-          requestAnimationFrame(animate);
-          observer.unobserve(el);
-        }
-      });
-    },
-    { threshold: 0.5 }
-  );
-
-  counters.forEach(el => observer.observe(el));
-}
