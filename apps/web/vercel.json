@@ -6,6 +6,9 @@
   "functions": {
     "api/v1/[...path].js": {
       "includeFiles": "benchmark-results.json"
+    },
+    "api/v1/research/benchmarks.js": {
+      "includeFiles": "benchmark-results.json"
     }
   }
 }
