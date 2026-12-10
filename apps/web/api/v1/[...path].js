@@ -16,7 +16,9 @@ module.exports = function handler(req, res) {
   }
 
   const segments = req.query.path;
-  const route = Array.isArray(segments) ? segments.join('/') : String(segments || '');
+  const queryRoute = Array.isArray(segments) ? segments.join('/') : String(segments || '');
+  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  const route = queryRoute || pathname.replace(/^\/api\/v1\/?/, '').replace(/\/+$/, '');
   res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
 
   if (route === 'status') {
