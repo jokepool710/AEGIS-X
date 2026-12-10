@@ -1,74 +1,109 @@
 {
-  "name": "AEGIS-X Slate Precision Design Tokens",
-  "version": "1.0.0",
-  "color": {
-    "bg": {
-      "base": { "value": "#0B0E14", "description": "Application canvas background" },
-      "surface": { "value": "#121620", "description": "Primary card and container background" },
-      "elevated": { "value": "#1A202C", "description": "Modals, dropdowns, overlays" },
-      "hover": { "value": "#222A3A", "description": "Interactive row and card hover" }
+  "name": "AEGIS-X Slate Precision",
+  "version": "1.1.0",
+  "themes": {
+    "dark": {
+      "--bg-base": "#0B0E14",
+      "--bg-surface": "#121620",
+      "--bg-surface-elevated": "#1A202C",
+      "--bg-surface-hover": "#222A3A",
+      "--border-subtle": "#1F2633",
+      "--border-strong": "#333D52",
+      "--border-focus": "#2563EB",
+      "--text-primary": "#F8FAFC",
+      "--text-secondary": "#94A3B8",
+      "--text-tertiary": "#8290A5",
+      "--text-disabled": "#667388",
+      "--accent-primary": "#2563EB",
+      "--accent-primary-hover": "#1D4ED8",
+      "--accent-wash": "rgba(37, 99, 235, .12)",
+      "--status-success": "#059669",
+      "--status-warning": "#D97706",
+      "--status-critical": "#DC2626",
+      "--status-info": "#0284C7",
+      "--status-success-text": "#6EE7B7",
+      "--status-warning-text": "#FCD34D",
+      "--status-critical-text": "#FCA5A5",
+      "--status-info-text": "#7DD3FC",
+      "--shadow-sm": "0 1px 2px rgba(0, 0, 0, .24)",
+      "--shadow-md": "0 14px 40px rgba(0, 0, 0, .28)"
     },
-    "border": {
-      "subtle": { "value": "#1F2633", "description": "Dividers and subtle boundaries" },
-      "strong": { "value": "#333D52", "description": "Input borders, active card boundaries" },
-      "focus": { "value": "#2563EB", "description": "High-visibility focus ring outline" }
+    "light": {
+      "--bg-base": "#F5F7FA",
+      "--bg-surface": "#FFFFFF",
+      "--bg-surface-elevated": "#EEF2F7",
+      "--bg-surface-hover": "#E5EAF1",
+      "--border-subtle": "#D9E0EA",
+      "--border-strong": "#B9C5D4",
+      "--border-focus": "#1D4ED8",
+      "--text-primary": "#111827",
+      "--text-secondary": "#40516A",
+      "--text-tertiary": "#52637A",
+      "--text-disabled": "#718096",
+      "--accent-primary": "#1D4ED8",
+      "--accent-primary-hover": "#1E40AF",
+      "--accent-wash": "rgba(29, 78, 216, .08)",
+      "--status-success-text": "#047857",
+      "--status-warning-text": "#92400E",
+      "--status-critical-text": "#B91C1C",
+      "--status-info-text": "#075985",
+      "--shadow-sm": "0 1px 2px rgba(15, 23, 42, .08)",
+      "--shadow-md": "0 14px 40px rgba(15, 23, 42, .12)"
+    }
+  },
+  "contrast": {
+    "method": "WCAG 2.2 relative luminance",
+    "dark": {
+      "--text-primary on --bg-base": "18.46:1",
+      "--text-secondary on --bg-base": "7.53:1",
+      "--text-tertiary on --bg-base": "5.96:1",
+      "--status-success-text on --bg-surface": "11.86:1",
+      "--status-warning-text on --bg-surface": "12.54:1",
+      "--status-critical-text on --bg-surface": "9.53:1",
+      "--status-info-text on --bg-surface": "10.85:1"
     },
-    "text": {
-      "primary": { "value": "#F8FAFC", "description": "Headings and primary text (WCAG AAA 15.8:1)" },
-      "secondary": { "value": "#94A3B8", "description": "Body text and table labels (WCAG AA 6.4:1)" },
-      "tertiary": { "value": "#64748B", "description": "Captions, metadata, inactive items (3.8:1)" },
-      "disabled": { "value": "#475569", "description": "Disabled text and unselected icons" }
-    },
-    "status": {
-      "success": { "value": "#059669", "description": "System nominal, cleared events" },
-      "warning": { "value": "#D97706", "description": "Medium risk, threshold alerts" },
-      "critical": { "value": "#DC2626", "description": "Severe threat, mandatory approval required" },
-      "info": { "value": "#0284C7", "description": "System operational logs" }
-    },
-    "accent": {
-      "primary": { "value": "#2563EB", "description": "AEGIS Blue - Primary CTA and active state" },
-      "hover": { "value": "#1D4ED8", "description": "Primary hover state" }
+    "light": {
+      "--text-primary on --bg-base": "16.53:1",
+      "--text-secondary on --bg-base": "7.52:1",
+      "--text-tertiary on --bg-base": "5.71:1",
+      "--status-success-text on --bg-surface": "5.48:1",
+      "--status-warning-text on --bg-surface": "7.09:1",
+      "--status-critical-text on --bg-surface": "6.47:1",
+      "--status-info-text on --bg-surface": "7.56:1"
     }
   },
   "typography": {
-    "fontFamily": {
-      "sans": { "value": "Inter, -apple-system, sans-serif" },
-      "mono": { "value": "JetBrains Mono, monospace" }
-    },
+    "--font-sans": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+    "--font-mono": "JetBrains Mono, SFMono-Regular, Consolas, monospace",
     "scale": {
-      "display": { "fontSize": "32px", "lineHeight": "40px", "fontWeight": "700" },
-      "h1": { "fontSize": "24px", "lineHeight": "32px", "fontWeight": "600" },
-      "h2": { "fontSize": "20px", "lineHeight": "28px", "fontWeight": "600" },
-      "h3": { "fontSize": "16px", "lineHeight": "24px", "fontWeight": "500" },
-      "h4": { "fontSize": "14px", "lineHeight": "20px", "fontWeight": "500" },
-      "bodyLarge": { "fontSize": "16px", "lineHeight": "24px", "fontWeight": "400" },
-      "body": { "fontSize": "14px", "lineHeight": "20px", "fontWeight": "400" },
-      "bodySmall": { "fontSize": "12px", "lineHeight": "16px", "fontWeight": "400" },
-      "caption": { "fontSize": "11px", "lineHeight": "14px", "fontWeight": "400" }
+      "display": { "fontSize": "clamp(39px, 5.2vw, 68px)", "lineHeight": "1.04", "fontWeight": "650" },
+      "heading-1": { "fontSize": "clamp(25px, 2.7vw, 34px)", "lineHeight": "1.15", "fontWeight": "620" },
+      "heading-2": { "fontSize": "16px", "lineHeight": "1.3", "fontWeight": "600" },
+      "body": { "fontSize": "14px", "lineHeight": "1.5", "fontWeight": "400" },
+      "caption": { "fontSize": "10px", "lineHeight": "1.4", "fontWeight": "400" }
     }
   },
   "spacing": {
-    "1": { "value": "4px" },
-    "2": { "value": "8px" },
-    "3": { "value": "12px" },
-    "4": { "value": "16px" },
-    "5": { "value": "24px" },
-    "6": { "value": "32px" },
-    "7": { "value": "40px" },
-    "8": { "value": "48px" },
-    "9": { "value": "64px" }
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-5": "24px",
+    "--space-6": "32px",
+    "--space-7": "40px",
+    "--space-8": "48px",
+    "--space-9": "64px"
   },
   "radius": {
-    "sm": { "value": "2px" },
-    "md": { "value": "4px" },
-    "lg": { "value": "8px" },
-    "pill": { "value": "9999px" }
+    "--radius-sm": "2px",
+    "--radius-md": "4px",
+    "--radius-lg": "8px"
   },
   "motion": {
-    "instant": { "value": "50ms" },
-    "fast": { "value": "100ms" },
-    "normal": { "value": "150ms" },
-    "slow": { "value": "250ms" },
-    "easing": { "out": "cubic-bezier(0.16, 1, 0.3, 1)" }
+    "--motion-fast": "150ms",
+    "--motion-normal": "220ms",
+    "--motion-slow": "420ms",
+    "--ease-out": "cubic-bezier(.2, .75, .25, 1)"
   }
 }
+
